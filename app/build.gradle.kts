@@ -207,6 +207,7 @@ configurations.all {
 }
 
 dependencies {
+    implementation("com.github.HereLiesAz.AzNavRail:aznavrail-updates-compat:e7f970f591f14ec9fa332da2ee2408a1d2fbcaa4")
     implementation(project(":shared"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
