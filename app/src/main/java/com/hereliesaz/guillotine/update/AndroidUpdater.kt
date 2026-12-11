@@ -7,6 +7,8 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.hereliesaz.guillotine.BuildConfig
+import com.hereliesaz.aznavrail.updates.AzUpdateChecker
+import com.hereliesaz.aznavrail.updates.AzGitHubFeed
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -37,9 +39,28 @@ object AndroidUpdater {
         data class Failed(val reason: String) : CheckResult
     }
 
-    /** Check the latest GitHub release against this build. Never throws. */
-    suspend fun check(): CheckResult = withContext(Dispatchers.IO) {
-        classify(UpdateChecker.fetchLatest(), BuildConfig.VERSION_NAME)
+    /** Check published Android assets through AzNavRail, keeping the Android version namespace. */
+    suspend fun check(context: Context): CheckResult = withContext(Dispatchers.IO) {
+        when (val feed = AzUpdateChecker.readGitHubReleases(context, "HereLiesAz/Guillotine")) {
+            is AzGitHubFeed.Failed -> CheckResult.Failed(feed.reason)
+            AzGitHubFeed.Skipped -> CheckResult.Failed("Updates are managed by this build's store.")
+            is AzGitHubFeed.Loaded -> {
+                val candidates = feed.releases.flatMap { release ->
+                    release.assets.map { asset ->
+                        val info = ReleaseInfo(release.tag, release.tag, release.notes, release.pageUrl, listOf(
+                            ReleaseAsset(asset.name, asset.downloadUrl, asset.size,
+                                asset.digest?.removePrefix("sha256:")?.lowercase()?.takeIf { it.matches(Regex("[0-9a-f]{64}")) })
+                        ))
+                        classify(info, BuildConfig.VERSION_NAME)
+                    }
+                }
+                val updates = candidates.filterIsInstance<CheckResult.Update>()
+                updates.maxWithOrNull(Comparator { a, b ->
+                    UpdateChecker.compareVersions(a.available.version, b.available.version)
+                }) ?: if (candidates.any { it is CheckResult.UpToDate }) CheckResult.UpToDate
+                    else CheckResult.Failed("No comparable Android APK in the published releases.")
+            }
+        }
     }
 
     /** Pure decision behind [check]; [release] is null when the fetch failed. */

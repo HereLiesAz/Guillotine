@@ -49,7 +49,7 @@ fun UpdatePrompt() {
     val manualCheck = UpdateSignals.checkNow.value
 
     LaunchedEffect(manualCheck) {
-        when (val r = AndroidUpdater.check()) {
+        when (val r = AndroidUpdater.check(context)) {
             is AndroidUpdater.CheckResult.Update -> available = r.available
             AndroidUpdater.CheckResult.UpToDate -> if (manualCheck > 0) {
                 Toast.makeText(context, "You're on the latest version.", Toast.LENGTH_SHORT).show()
