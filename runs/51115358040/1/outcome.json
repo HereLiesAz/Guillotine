@@ -1,0 +1,24 @@
+{
+  "repository": "HereLiesAz/Guillotine",
+  "repository_id": "1269434928",
+  "workflow_path": ".github/workflows/release-aab.yml",
+  "execution_repository": "HereLiesAz/workflows",
+  "run_id": "51115358040",
+  "attempt": "1",
+  "created_at": "2026-12-22T16:53:18Z",
+  "conclusion": "failure",
+  "target_sha": "5d3634b1f6fda2545f5781dfbb79aa71d2c22ace",
+  "target_ref": "main",
+  "event": "workflow_dispatch",
+  "archive": {
+    "status": "complete",
+    "bytes": 176156,
+    "parts": [
+      {
+        "name": "logs.zip",
+        "bytes": 176156,
+        "sha": "1096833cda1047a26f45a8f3b207eaf0b958b8b4"
+      }
+    ]
+  }
+}
