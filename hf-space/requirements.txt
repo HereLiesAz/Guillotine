@@ -3,7 +3,7 @@ gradio==6.16.0
 spaces==0.30.4
 torch==2.13.0
 diffusers==0.38.0
-transformers==5.10.1
+transformers==5.25.0
 accelerate==1.15.0
 sentencepiece==0.2.1
 imageio==2.36.1
